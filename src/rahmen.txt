@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BrowserRace</title>
+<style>
+:root{--tinte:#0d1216;--papier:#f4f1e8;--gelb:#f0b90b;--rot:#e2402f;--gruen:#2fc46a;--leise:#aab4ba;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--tinte);color:var(--papier);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+#bild{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;opacity:0;transition:opacity .5s;touch-action:none}.bereit #bild{opacity:1}
+#lade{position:fixed;inset:0;display:grid;place-content:center;font-weight:700}.bereit #lade{display:none}
+#fehler{position:fixed;inset:0;display:grid;place-content:center;padding:2rem;background:var(--tinte);z-index:9;text-align:center}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:3px}
+.titel{font-family:"Avenir Next Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;font-stretch:condensed;font-weight:800;font-style:italic;letter-spacing:-.02em;line-height:.9}
+dialog{border:0;color:inherit}dialog::backdrop{background:rgba(8,12,15,.55)}
+#start{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:max(2rem,env(safe-area-inset-top)) max(4.5vw,env(safe-area-inset-left)) max(1.2rem,env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(9,13,16,.86),rgba(9,13,16,.5) 34%,transparent 60%);display:none;overflow:auto}
+#start[open]{display:flex;flex-direction:column}
+#start h1{font-size:clamp(3.4rem,8.4vw,7.4rem);margin:.1em 0 .12em}#start h1 span{color:var(--gelb)}
+#start .unter{margin:0 0 2.2rem;max-width:25rem;color:#dfe3e3}
+.wahl{display:grid;gap:.15rem;width:min(25rem,100%)}
+.wahl button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;padding:.82rem 0 .82rem 1.1rem;border-left:4px solid rgba(244,241,232,.25);transition:border-color .15s,padding .15s,background .15s}
+.wahl button:hover,.wahl button:focus-visible{border-color:var(--gelb);padding-left:1.5rem;background:linear-gradient(90deg,rgba(240,185,11,.2),transparent)}
+.wahl b{font-size:1.5rem;line-height:1.1}.wahl small{display:block;color:var(--leise);font-size:.92rem}
+.fuss{margin-top:auto;padding-top:1.5rem;display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;align-items:center;font-size:.85rem;color:var(--leise)}
+.schalter{padding:.45rem .8rem;border-radius:4px;background:rgba(13,18,22,.7);color:var(--papier);min-height:2.6rem}.schalter[aria-pressed]::before{content:"";display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.5rem;background:#59646b}.schalter[aria-pressed=true]::before{background:var(--gelb)}
+#hinweis{background:var(--rot);color:#fff;padding:.6rem .9rem;margin:0 0 1rem;width:min(25rem,100%)}
+.tafel{margin:auto;padding:1.6rem 1.7rem;background:#141b20;border-top:5px solid var(--gelb);width:min(33rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow:auto}
+.tafel h2{margin:0 0 .8rem;font-size:2.1rem}.tafel p{margin:.4rem 0 .9rem}.tafel label{display:block;margin:.8rem 0 .25rem;font-weight:600}
+.tafel input:not([type=checkbox]){width:100%;padding:.7rem;background:#0b1013;border:1px solid #46525a;border-radius:4px;-webkit-user-select:text;user-select:text}
+.reihe{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem}.knopf{padding:.72rem 1.15rem;border-radius:4px;background:#2a353c;font-weight:700;min-height:2.9rem}.knopf:hover{background:#364249}.haupt{background:var(--gelb);color:#17130a}.haupt:hover{background:#ffd035}.knopf:disabled{opacity:.45;cursor:default}
+#code{display:block;font:600 1.05rem/1.4 ui-monospace,Menlo,monospace;word-break:break-all;padding:.7rem;background:#0b1013;-webkit-user-select:all;user-select:all;margin-bottom:.5rem}
+#fahrerliste{list-style:none;padding:0;margin:.8rem 0;display:grid;grid-template-columns:1fr 1fr;gap:.35rem}#fahrerliste li{padding:.5rem .7rem;background:#0f1518;border-left:5px solid var(--f)}#fahrerliste .frei{color:#8a969d;border-color:#38434a}
+#status{min-height:1.5em;color:#ffdf80}details{margin-top:1rem;color:var(--leise)}summary{cursor:pointer}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:.5rem .4rem;text-align:left;border-bottom:1px solid #2a353c}th{color:var(--leise);font-weight:500;font-size:.85rem}.ich td{color:var(--gelb);font-weight:700}
+.tasten{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0}.tasten dt{font-weight:700}.tasten dd{margin:0;color:#d5dadb}
+#kurvenkarte{display:block;width:100%;height:min(64dvh,36rem)}#kurvenkarte path{fill:none;stroke-linejoin:round}.aussen{stroke:#050809;stroke-width:42}.innen{stroke:#c9ccc6;stroke-width:17}#kurvenkarte g{cursor:pointer}#kurvenkarte circle{fill:#141b20;stroke:var(--gelb);stroke-width:5}#kurvenkarte g:hover circle,#kurvenkarte g:focus-visible circle{fill:var(--gelb)}#kurvenkarte text{fill:#fff;font:800 32px system-ui}#kurvenkarte g:hover text,#kurvenkarte g:focus-visible text{fill:#111}
+#hud{position:fixed;inset:0;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.75);padding:max(1.1rem,env(safe-area-inset-top)) max(1.4rem,env(safe-area-inset-right)) max(1.1rem,env(safe-area-inset-bottom)) max(1.4rem,env(safe-area-inset-left))}
+#hud>*{position:absolute}
+.lo{left:max(1.4rem,env(safe-area-inset-left));top:max(1.1rem,env(safe-area-inset-top))}#position{font-size:3.4rem}#runde{font-weight:600}
+#rang{list-style:none;padding:0;margin:.6rem 0 0;font-size:.92rem;font-weight:600}#rang li{border-left:4px solid var(--f);padding:.12rem .6rem;margin:.12rem 0;background:rgba(10,14,17,.5)}#rang .ich{background:rgba(240,185,11,.85);color:#15110a;text-shadow:none}
+.zo{left:50%;top:max(1rem,env(safe-area-inset-top));transform:translateX(-50%);text-align:center}#rundenzeit{font-size:2.5rem}#delta{font-size:1.5rem;font-weight:800}.gut{color:#4ff08d}.schlecht{color:#ff9478}#gegen{font-size:.85rem}
+.ro{right:max(1.4rem,env(safe-area-inset-right));top:max(1.1rem,env(safe-area-inset-top));text-align:right}.ro div{font-size:.95rem}.ro b{font-size:1.05rem}.ro button{pointer-events:auto;background:rgba(10,14,17,.6);border-radius:4px;padding:.4rem .75rem;margin:.5rem 0 0 .3rem;min-height:2.6rem}
+#karte{left:max(1.2rem,env(safe-area-inset-left));bottom:max(1rem,env(safe-area-inset-bottom));height:min(30vh,15rem);width:auto}
+.ru{right:max(1.4rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto auto;align-items:end;gap:0 .9rem;text-align:right}#gang{font-size:5.4rem;line-height:.8;color:var(--gelb)}#tempo{font-size:3.6rem}.ru small{display:block}
+.pedale{display:flex;gap:.3rem;height:4.4rem}.pedale i{width:.6rem;background:rgba(10,14,17,.6);display:flex;align-items:end;overflow:hidden}.pedale i::before{content:none}.pedale span{width:100%;height:100%;transform-origin:bottom;transform:scaleY(0)}#pGas{background:var(--gruen)}#pBremse{background:var(--rot)}
+.dreh{grid-column:1/-1;height:.5rem;background:rgba(10,14,17,.6);margin-top:.6rem;overflow:hidden}#drehzahl{height:100%;background:var(--papier);transform-origin:left;transform:scaleX(0)}#drehzahl.rot{background:var(--rot)}
+.un{left:50%;bottom:max(1.2rem,env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;font-weight:600}#kurveM{font-size:1.5rem;display:block}
+#meldung{left:50%;top:27%;transform:translateX(-50%);font-size:clamp(1.5rem,3.4vw,2.7rem);text-align:center;width:min(92vw,50rem)}
+#ampel{left:50%;top:17%;transform:translateX(-50%);display:flex;gap:.6rem;background:#0b0f12;padding:.8rem 1rem;border-radius:.6rem}#ampel i{width:2.6rem;height:2.6rem;border-radius:50%;background:#252d32}#ampel .an{background:#ff2a1c;box-shadow:0 0 26px #ff2a1c}#ampel .gruen{background:#29e36c;box-shadow:0 0 26px #29e36c}
+.touch{display:none}@media(pointer:coarse){.touch{display:block;pointer-events:auto;touch-action:none}#karte{bottom:auto;top:5.4rem;height:20vh}#rang{display:none}.un{bottom:auto;top:7.2rem}.ru{bottom:auto;top:7.4rem;transform:scale(.62);transform-origin:top right}.pedale{display:none}
+#tLenk{left:0;bottom:0;width:46%;height:48%}#tLenk::after{content:"";position:absolute;left:50%;bottom:2.6rem;width:9rem;height:4px;margin-left:-4.5rem;background:rgba(244,241,232,.4)}#tKnopf{position:absolute;left:50%;bottom:1.1rem;width:3.4rem;height:3.4rem;margin-left:-1.7rem;border-radius:50%;background:rgba(244,241,232,.35);border:2px solid var(--papier);z-index:1}
+#tGas,#tBremse{bottom:max(1rem,env(safe-area-inset-bottom));border-radius:.7rem;font-weight:800;border:2px solid var(--papier)}#tGas{right:max(1rem,env(safe-area-inset-right));width:6rem;height:8.4rem;background:rgba(47,196,106,.4)}#tBremse{right:calc(max(1rem,env(safe-area-inset-right)) + 6.8rem);width:6rem;height:6rem;background:rgba(226,64,47,.4)}}
+@media(max-width:640px){#position{font-size:2.2rem}#rundenzeit{font-size:1.6rem}.ro div{display:none}#start{background:linear-gradient(180deg,rgba(9,13,16,.82),rgba(9,13,16,.45) 60%,rgba(9,13,16,.8))}#start .unter{margin-bottom:1rem}.lo{top:3.4rem}.zo{left:max(1.2rem,env(safe-area-inset-left));transform:none;text-align:left}}
+@media(max-height:560px){#start h1{font-size:2.6rem}#start .unter{display:none}.wahl button{padding-block:.35rem}.wahl b{font-size:1.15rem}.wahl small{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bild" role="application" tabindex="-1" aria-label="Rennstrecke"></canvas>
+<p id="lade" role="status">Strecke wird gebaut …</p>
+<p id="fehler" hidden role="alert">Die Grafik lässt sich nicht starten. BrowserRace braucht einen Browser mit WebGL 2 und eingeschalteter Grafikbeschleunigung. Lade die Seite danach neu.</p>
+<section id="hud" hidden aria-label="Rennanzeige">
+<div class="lo"><div id="position" class="titel"></div><div id="runde"></div><ol id="rang"></ol></div>
+<div class="zo"><div id="rundenzeit" class="titel">–</div><div id="delta" hidden></div><div id="gegen"></div></div>
+<div class="ro"><div>Letzte <b id="letzte">–</b></div><div>Beste <b id="beste">–</b></div><button id="hudKamera">Kamera</button><button id="hudPause">Pause</button></div>
+<canvas id="karte" aria-hidden="true"></canvas>
+<div class="un"><span id="kurveM" class="titel"></span><span id="kurveNr"></span></div>
+<div class="ru"><div class="pedale" aria-hidden="true"><i><span id="pBremse"></span></i><i><span id="pGas"></span></i></div><div><span id="tempo" class="titel">0</span><small>km/h</small></div><div id="gang" class="titel">N</div><div class="dreh"><div id="drehzahl"></div></div></div>
+<div id="ampel" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="meldung" class="titel" role="status" hidden></div>
+<div id="tLenk" class="touch"><div id="tKnopf"></div></div><button id="tBremse" class="touch">Bremse</button><button id="tGas" class="touch">Gas</button>
+</section>
+<dialog id="start" aria-labelledby="h1">
+<h1 id="h1" class="titel">Browser<span>Race</span></h1>
+<p class="unter">4,64 Kilometer Portimão mit allen 15 Kurven und dem echten Auf und Ab der Strecke.</p>
+<p id="hinweis" role="alert" hidden></p>
+<div class="wahl">
+<button id="bOnline"><span><b class="titel">Rennen mit Freunden</b><small>Bis zu sechs Fahrer, zwei Runden, mit Berührung</small></span></button>
+<button id="bKi"><span><b class="titel">Rennen gegen Gegner</b><small>Fünf Computerfahrer, zwei Runden</small></span></button>
+<button id="bRunde"><span><b class="titel">Schnelle Runde</b><small id="bestText"></small></span></button>
+<button id="bKarte"><span><b class="titel">Kurve üben</b><small>Eine von 15 Kurven immer wieder anfahren</small></span></button>
+</div>
+<div class="fuss"><button class="schalter" data-schalter="abend">Abendlicht</button><button class="schalter" data-schalter="ton">Ton</button><button class="schalter" id="bHilfe">Steuerung</button><span id="quelle"></span></div>
+</dialog>
+<dialog id="online" class="tafel" aria-labelledby="h2o"><h2 id="h2o" class="titel">Rennen mit Freunden</h2>
+<div id="onlineWahl"><p>Eine Person öffnet den Raum und schickt den Code. Alle brauchen dieselbe Fassung von BrowserRace.</p><label for="name">Dein Name</label><input id="name" maxlength="14" autocomplete="off">
+<div class="reihe"><button id="erstellen" class="knopf haupt">Raum öffnen</button></div>
+<label for="raumcode">Raumcode</label><input id="raumcode" maxlength="400" autocomplete="off" spellcheck="false"><div class="reihe"><button id="beitreten" class="knopf haupt">Beitreten</button><button class="knopf" data-zu>Schließen</button></div>
+<details><summary>Verbindung und Datenschutz</summary><p>Beim Öffnen und Beitreten vermittelt PeerJS Cloud den Kontakt, Google STUN hilft bei der Suche nach dem direkten Weg. Beide sehen deine IP-Adresse, die Mitfahrer auch. Danach laufen die Daten verschlüsselt von Gerät zu Gerät.</p><p>Klappt es in einem strengen Netz nicht, hilft ein eigener TURN-Server:</p><label for="turn">Adresse</label><input id="turn" placeholder="turns:beispiel.de:443" autocomplete="off"><label for="turnUser">Benutzer</label><input id="turnUser" autocomplete="off"><label for="turnPass">Passwort</label><input id="turnPass" type="password" autocomplete="off"></details></div>
+<div id="lobby" hidden><div id="codeKasten" hidden><label for="teile">Raumcode</label><output id="code"></output><button id="teile" class="knopf">Code kopieren</button></div><ul id="fahrerliste"></ul><label id="mitKiZeile"><input type="checkbox" id="mitKi"> Freie Plätze fahren Computerfahrer</label><div class="reihe"><button id="starten" class="knopf haupt">Rennen starten</button><button id="raumEnde" class="knopf">Raum verlassen</button></div></div>
+<p id="status" role="status"></p></dialog>
+<dialog id="kurven" class="tafel" aria-labelledby="h2k"><h2 id="h2k" class="titel">Kurve üben</h2><svg id="kurvenkarte" role="group" aria-label="Streckenkarte mit 15 Kurven"></svg><div class="reihe"><button class="knopf" data-zu>Schließen</button></div></dialog>
+<dialog id="hilfe" class="tafel" aria-labelledby="h2h"><h2 id="h2h" class="titel">Steuerung</h2><dl class="tasten"><dt>W S oder ↑ ↓</dt><dd>Gas und Bremse, im Stand rückwärts</dd><dt>A D oder ← →</dt><dd>Lenken</dd><dt>C</dt><dd>Kamera: Verfolger, Cockpit, Motorhaube</dd><dt>V</dt><dd>Nach hinten sehen</dd><dt>R</dt><dd>Zurück auf die Strecke, in der Übung neuer Anlauf</dd><dt>L</dt><dd>Ideallinie. Grün: Tempo passt, Rot: bremsen</dd><dt>M</dt><dd>Fahrhilfen</dd><dt>U</dt><dd>Ton</dd><dt>Esc</dt><dd>Pause</dd><dt>Gamepad</dt><dd>Linker Stick, Schultertasten hinten für Gas und Bremse</dd><dt>Handy</dt><dd>Links ziehen zum Lenken, rechts Gas und Bremse</dd></dl><div class="reihe"><button class="schalter" data-schalter="hilfe">Fahrhilfen</button><button class="schalter" data-schalter="linie">Ideallinie</button><button class="knopf" data-zu>Schließen</button></div></dialog>
+<dialog id="pause" class="tafel" aria-labelledby="h2p"><h2 id="h2p" class="titel">Pause</h2><div class="reihe"><button class="schalter" data-schalter="linie">Ideallinie</button><button class="schalter" data-schalter="hilfe">Fahrhilfen</button><button class="schalter" data-schalter="ton">Ton</button></div><div class="reihe"><button id="fortsetzen" class="knopf haupt">Weiterfahren</button><button id="neustart" class="knopf">Neu starten</button><button id="aufgeben" class="knopf">Zum Menü</button></div></dialog>
+<dialog id="ergebnis" class="tafel" aria-labelledby="ergebnisTitel"><h2 id="ergebnisTitel" class="titel"></h2><table><thead><tr><th>Platz</th><th>Fahrer</th><th>Zeit</th><th>Beste Runde</th><th>Strafe</th></tr></thead><tbody id="tabelle"></tbody></table><p id="nochOffen">Die anderen fahren noch.</p><div class="reihe"><button id="nochmal" class="knopf haupt">Noch einmal</button><button id="ergebnisMenue" class="knopf">Zum Menü</button></div></dialog>
+%%SCRIPT%%
+</body>
+</html>

@@ -1,0 +1,16 @@
+// Motor, Reifen, Wind und Stöße werden im Browser erzeugt.
+export class Ton{
+  constructor(){this.an=true}
+  start(){if(this.c)return this.c.resume();const c=this.c=new(window.AudioContext||window.webkitAudioContext)(),g=this.g=c.createGain();g.gain.value=this.an?.5:0;const komp=c.createDynamicsCompressor();g.connect(komp).connect(c.destination);
+    const re=new Float32Array(26),im=new Float32Array(26);[0,.25,.12,.5,.1,.2,1,.18,.12,.55,.08,.1,.42,.06,.08,.26,.05,.05,.2,.03,.04,.12,.02,.02,.09,.02].forEach((v,i)=>{im[i]=v*(i%2?1:-1);re[i]=v*.3});const welle=c.createPeriodicWave(re,im);
+    this.o=[1,1.004].map(d=>{const o=c.createOscillator();o.setPeriodicWave(welle);o.detune.value=(d-1)*1700;o.start();return o});this.filter=c.createBiquadFilter();this.filter.type='lowpass';this.filter.Q.value=.8;const form=c.createWaveShaper();form.curve=Float32Array.from({length:257},(_,i)=>Math.tanh((i/128-1)*2.6));this.mg=c.createGain();this.mg.gain.value=0;const vg=c.createGain();vg.gain.value=.5;this.o.forEach(o=>o.connect(vg));vg.connect(form).connect(this.filter).connect(this.mg).connect(g);
+    const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const r=(typ,f,q)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;s.start(0,Math.random()*2);const k=c.createBiquadFilter();k.type=typ;k.frequency.value=f;k.Q.value=q;const v=c.createGain();v.gain.value=0;s.connect(k).connect(v).connect(g);return{k,v}};
+    this.wind=r('bandpass',500,.5);this.reifen=r('bandpass',950,5);this.kies=r('lowpass',420,.7);this.schlag=r('lowpass',240,1);
+    this.fern=c.createOscillator();this.fern.setPeriodicWave(welle);this.fern.start();this.fg=c.createGain();this.fg.gain.value=0;const fk=c.createBiquadFilter();fk.type='lowpass';fk.frequency.value=1500;this.pan=c.createStereoPanner();this.fern.connect(fk).connect(this.fg).connect(this.pan).connect(g)}
+  schalte(an){this.an=an;if(this.c)this.g.gain.setTargetAtTime(an?.5:0,this.c.currentTime,.05)}
+  piep(f,l=.15){if(!this.c)return;const o=this.c.createOscillator(),v=this.c.createGain();o.frequency.value=f;v.gain.setValueAtTime(.25,this.c.currentTime);v.gain.exponentialRampToValueAtTime(.001,this.c.currentTime+l);o.connect(v).connect(this.g);o.start();o.stop(this.c.currentTime+l)}
+  ruhe(){if(!this.c)return;for(const v of[this.mg,this.wind.v,this.reifen.v,this.kies.v,this.schlag.v,this.fg])v.gain.setTargetAtTime(0,this.c.currentTime,.08)}
+  lauf(a,innen,nah){if(!this.c)return;const t=this.c.currentTime,s=(p,v,k=.03)=>p.setTargetAtTime(v,t,k),f=a.dreh/120;this.o.forEach(o=>s(o.frequency,f));s(this.filter.frequency,(innen?700:950)+a.gas*2600+a.dreh*.16);s(this.mg.gain,(.10+.20*a.gas)*(.6+a.dreh/16000));const v=Math.abs(a.vx);s(this.wind.v.gain,Math.min(.16,v*v*.00003));s(this.wind.k.frequency,300+v*11);
+    const rutsch=v>6?Math.max(0,Math.abs(a.vy)/v-.055)*2.4+Math.max(0,a.schlupf-1.15)*.05:0;s(this.reifen.v.gain,a.boden<2?Math.min(.2,rutsch):0);s(this.reifen.k.frequency,820+v*4);s(this.kies.v.gain,a.boden>=3?Math.min(.4,v*.02):a.boden===1?Math.min(.22,v*.005)*(.6+.4*Math.sign(Math.sin(a.s*3.9))):0,.012);s(this.schlag.v.gain,a.stoss*.8,.01);
+    if(nah){s(this.fern.frequency,nah.dreh/120);s(this.fg.gain,.16/(1+nah.weit*.13));s(this.pan.pan,nah.seite)}else s(this.fg.gain,0)}
+}
