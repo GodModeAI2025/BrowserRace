@@ -29,7 +29,7 @@ Mit sechs Autos waren es 467 Bilder je Sekunde. Diese Werte stammen von einem Zw
 ## Offen
 
 - **Auto und Cockpit sind schlichter als im Original.** Die Umgebung ist auf Augenhöhe, der Wagen noch nicht.
-- Die Endfassung lief noch nicht über den echten PeerJS-Dienst. Er antwortete nach vielen Proben mit 429. Ein früherer Stand lief darüber.
+- Rennen zwischen verschiedenen Internetanschlüssen. Über den echten PeerJS-Dienst lief die Endfassung am 28.12.2026 zu dritt, aber alle drei Fahrer saßen am selben Mac (größte Abweichung 1,43 m).
 - Mehrspieler über getrennte Internetanschlüsse und in Safari.
 - Firefox, echte Handys, Gamepad, Klang nach Gehör.
 - Ein ganzes Rennen von Menschen gefahren.
